@@ -106,9 +106,9 @@ public class Page<T> where T:new()
 }
 ```
 
-Behind the scenes, PetaPoco does the following:
+Behind the scenes, PetaPoco does the following:  
 
-    Synthesizes and executes a query to retrieve the total number of matching 
-    Modifies your original query to request just a subset of the entire record set
+1. Synthesizes and executes a query to retrieve the total number of matching
+1. Modifies your original query to request just a subset of the entire record set
 
 You now have everything to display a page of data and a pager control all wrapped up in one handy little object!
