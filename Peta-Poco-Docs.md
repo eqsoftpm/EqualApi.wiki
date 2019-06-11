@@ -254,3 +254,145 @@ public class article
     public string content { get; set; }
 }
 ```
+
+
+## Mapping attributes
+
+**TableName**
+
+Is an attribute, which when applied to a Poco class, specifies the DB table name which it maps to.
+
+```c#
+[TableName("OrderLines")]
+```
+
+
+**PrimaryKey**
+
+Is an attribute, which when applied to a Poco class, specifies the primary key column. Additionally, specifies whether the column is auto incrementing and the optional sequence name for Oracle sequence columns.
+
+```c#
+
+ [PrimaryKey("Id")]
+// or
+
+[PrimaryKey("Id", AutoIncrement = false)]
+
+```
+
+
+**ExplicitColumns**
+
+Is an attribute which, when applied to a Poco class, states all columns must be explicitly mapped using either the Column or ResultColumn attribute.
+
+```c#
+[ExplicitColumns]
+```
+
+
+**Column**
+
+Is an attribute which can decorate a Poco property to mark the property as a column. It may also optionally supply the DB column name.
+
+Note: when no column name is supplied and the Convention mapper is being used, the property name is passed through the InflectColumnName hook.
+
+```c#
+
+[Column]
+public int Id { get; set; }
+
+// or
+
+[Column("CreatedTime")]
+public DateTime CreatedOn { get; set; }
+
+
+```
+
+**ResultColumn**
+
+Is an attribute which can decorate a Poco property as a result only column. A result only column is a column that is only populated in queries and is not used for updates or inserts operations.
+
+Note: By default, ResultColumns are not included in auto-generated SQL. To read a ResultColumn from the database, you must either specify IncludeInAutoSelect.Yes when applying the attribute, or build the SELECT statement yourself and specify the columns you want.
+
+
+```c#
+
+[ResultColumn]
+public int Name{ get; set; }
+
+// or
+
+[ResultColumn("CreatedUser")]
+public string CreatedBy { get; set; }
+
+
+```
+
+
+
+**Ignore**
+
+Is an attribute which can decorate a Poco property to ensure PetaPoco does not map column and therefore ignores the column.
+
+```c#
+[Ignore]
+public List<OrderLine> Items { get; set; }
+```
+
+
+## Example Pocos/Mappings
+
+```c#
+
+    [ExplicitColumns]
+    [TableName("Orders")]
+    [PrimaryKey("Id")]
+    public class Order
+    {
+        [Column]
+        public int Id { get; set; }
+
+        [Column]
+        public Guid PersonId { get; set; }
+
+        [Column]
+        public string PoNumber { get; set; }
+
+        [Column]
+        public DateTime CreatedOn { get; set; }
+
+        [Column("CreatedUser")]
+        public string CreatedBy { get; set; }
+
+        [Ignore]
+        public List<OrderLine> Items { get; set; }
+
+    }
+
+```
+
+```c#
+    [TableName("OrderLines")]
+    [PrimaryKey("Id")]
+    public class OrderLine
+    {
+        [Column]
+        public int Id { get; set; }
+
+        [Column]
+        public int OrderId { get; set; }
+
+        [Column(Name = "Qty")]
+        public short Quantity { get; set; }
+
+        [Column]
+        public decimal SellPrice { get; set; }
+
+        [ResultColumn]
+        public decimal Total { get; set; }
+    }
+
+```
+
+
