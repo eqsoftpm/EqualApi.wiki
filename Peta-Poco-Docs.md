@@ -177,3 +177,80 @@ You now have everything to display a page of data and a pager control all wrappe
 ## Query vs Fetch
 
 The Database class has two methods for retrieving records Query and Fetch. These are pretty much identical except Fetch returns a List<> of POCO's whereas Query uses yield return to iterate over the results without loading the whole set into memory.
+
+
+## Decorating Your POCOs
+
+In the above examples, it's a pain to have to specify the table name and primary key all over the place, so you can attach this info to your POCO:
+
+```c#
+// Represents a record in the "articles" table
+[PetaPoco.TableName("articles")]
+[PetaPoco.PrimaryKey("article_id")]
+public class article
+{
+    public long article_id { get; set; }    
+    public string title { get; set; }    
+    public DateTime date_created { get; set; }    
+    public bool draft { get; set; }    
+    public string content { get; set; }
+}
+```
+
+Now inserts, updates and deletes get simplified to this:
+
+```c#
+// Insert a record
+var a = new article();
+a.title = "My new article";
+a.content = "PetaPoco was here";
+a.date_created = DateTime.UtcNow;
+db.Insert(a);
+
+// Update it
+a.content = "Blah blah";
+db.Update(a);
+
+// Delete it
+db.Delete(a);
+
+//There are also other overloads for Update and Delete:
+
+// Delete an article
+db.Delete<article>("WHERE article_id=@0", 123);
+
+// Update an article
+db.Update<article>("SET title=@0 WHERE article_id=@1", "New Title", 123);
+```
+
+You can also tell it to ignore certain fields:
+
+```c#
+public class article
+{
+    [PetaPoco.Ignore]   
+    public long SomeCalculatedFieldPerhaps { get; set; }
+}
+```
+
+Or, perhaps you'd like to be a little more explicit. Rather than automatically mapping all columns you can use the `ExplicitColumns` attribute on the class and the `Column` to indicate just those columns that should be mapped.
+
+```c#
+// Represents a record in the "articles" table
+[PetaPoco.TableName("articles")]
+[PetaPoco.PrimaryKey("article_id")]
+[PetaPoco.ExplicitColumns]
+public class article
+{
+    [PetaPoco.Column] 
+    public long article_id { get; set; }    
+    [PetaPoco.Column] 
+    public string title { get; set; }    
+    [PetaPoco.Column] 
+    public DateTime date_created { get; set; }    
+    [PetaPoco.Column] 
+    public bool draft { get; set; }    
+    [PetaPoco.Column] 
+    public string content { get; set; }
+}
+```
