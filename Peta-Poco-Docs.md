@@ -39,6 +39,7 @@ Example
 var db = new PetaPoco.Database(@"Data Source=.\SQLEXPRESS;Initial Catalog=DEMODB;User ID=SA","System.Data.SqlClient");
 ```
 
+There is a [few various ways](https://github.com/CollaboratingPlatypus/PetaPoco/wiki/Ways-to-instantiate-PetaPoco) to construct a new instance of PetaPoco, each solving a particular use case. For more details Refer this link 
 
 
 
