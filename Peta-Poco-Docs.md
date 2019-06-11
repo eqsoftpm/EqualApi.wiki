@@ -243,17 +243,24 @@ Or, perhaps you'd like to be a little more explicit. Rather than automatically m
 public class article
 {
     [PetaPoco.Column] 
-    public long article_id { get; set; }    
+    public long article_id { get; set; }  
+  
     [PetaPoco.Column] 
     public string title { get; set; }    
+
     [PetaPoco.Column] 
-    public DateTime date_created { get; set; }    
+    public DateTime date_created { get; set; }   
+ 
     [PetaPoco.Column] 
     public bool draft { get; set; }    
+
     [PetaPoco.Column] 
     public string content { get; set; }
 }
 ```
+
+
+
 
 
 ## Mapping attributes
@@ -393,6 +400,165 @@ public List<OrderLine> Items { get; set; }
         public decimal Total { get; set; }
     }
 
+```
+
+
+## Automatic Select clauses
+
+When using PetaPoco, most queries start with SELECT * FROM table. Given that we can now grab the table name from the POCO object using the TableName attribute, there's no reason we can't automatically generate this part of the select statement.
+
+If you run a query that doesn't start with SELECT, PetaPoco will automatically put it in. So this:
+
+```c#
+// Get a record
+var a = db.SingleOrDefault<article>("SELECT * FROM articles WHERE article_id=@0", 123);
+```
+
+can be shortened to this:
+
+```c#
+// Get a record
+var a = db.SingleOrDefault<article>("WHERE article_id=@0", 123);
+```
+
+PetaPoco doesn't actually generate SELECT *... rather it picks the column names of the POCO and just queries for those columns.
+
+
+## IsNew and Save Methods
+
+Sometimes you have a POCO and you want to know if it's already in the database. Since we have the primary key all we need to do is check if that property has been set to something other than the default value.
+
+So to test if a record is new:
+
+```c#
+// Is this a new record 
+if (db.IsNew(a))
+{
+    // Yes it is...
+}
+```
+
+And related, there's a Save method that will work out whether to Insert or Update
+
+```c#
+// Save a new or existing record
+db.Save(a);
+```
+
+
+## Querying LINQ Style
+
+PetaPoco supports a few LINQ inspired query methods. These methods are for commonly used LINQ counterparts that are easily adapted to a traditional database.
+
+**Single<T>**
+
+_Throws an exception if none or more than one record is returned._
+
+```c#
+var person = db.Single<Person>(12); // The person or an exception
+result = db.Single<Person>((object)"JohnSmith"); // Need to cast a string key to object to get the right overload
+
+person = db.Single<Person>("WHERE Id = @0", 12); // Same as above; the person or an exception
+
+person = db.Single<Person>("WHERE FirstName LIKE '%@0%'", "PetaPoco"); // The person or an exception if none or more than one record is returned
+```
+
+
+**SingleOrDefault<T>**
+
+_Returns default(T), most likely null, if none or more than one record is returned._
+
+```c#
+var person = db.SingleOrDefault<Person>(12); // The person or NULL
+result = db.SingleOrDefault<Person>((object)"JohnSmith"); // Need to cast a string key to object to get the right overload
+
+person = db.SingleOrDefault<Person>("WHERE Id = @0", 12); // Same as above; the person or NUll
+
+person = db.SingleOrDefault<Person>("WHERE FirstName LIKE '%@0%'", "PetaPoco"); // The person or NULL if none or more than one record is returned
+```
+
+
+
+
+
+
+## Transactions
+
+Transactions are pretty simple:
+
+```c#
+var db = new Database();
+
+try
+{
+    db.BeginTransaction();
+
+    // Some transactional DB work
+
+    db.CompleteTransaction();
+}
+catch (Exception e)
+{
+    db.AbortTransaction();
+}
+
+```
+or
+
+```c#
+using (var scope=db.Transaction)
+{
+    // Do transacted updates here
+
+    // Commit    
+    scope.Complete();
+}
+```
+
+Transactions can be nested, so you can call out to other methods with their own nested transaction scopes and the whole lot will be wrapped up in a single transaction. So long as all nested transcaction scopes are completed the entire root level transaction is committed, otherwise everything is rolled back. Note: for transactions to work, all operations need to use the same instance of the PetaPoco database object. So you'll probably want to use a per-http request, or per-thread IOC container to serve up a shared instance of this object. 
+var db = new Database();
+
+**Nested Transactions**
+
+```c#
+try
+{
+    db.BeginTransaction();
+
+    // Some transactional DB work
+
+    try
+    {
+        db.BeginTransaction();
+
+        // Some transactional DB work
+
+        try
+        {
+            db.BeginTransaction();
+
+            // Some transactional DB work
+
+            db.CompleteTransaction();
+        }
+        catch (Exception e)
+        {
+            db.AbortTransaction();
+        }
+
+        db.CompleteTransaction();
+    }
+    catch (Exception e)
+    {
+        db.AbortTransaction();
+    }
+
+    db.CompleteTransaction();
+}
+catch (Exception e)
+{
+    db.AbortTransaction();
+}
 ```
 
 
