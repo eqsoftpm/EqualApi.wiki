@@ -39,7 +39,33 @@ Example
 var db = new PetaPoco.Database(@"Data Source=.\SQLEXPRESS;Initial Catalog=DEMODB;User ID=SA","System.Data.SqlClient");
 ```
 
-There is a [few various ways](https://github.com/CollaboratingPlatypus/PetaPoco/wiki/Ways-to-instantiate-PetaPoco) to construct a new instance of PetaPoco, each solving a particular use case. For more details Refer this link 
+For more information about instantiating PetaPoco, see [ways to instantiate PetaPoco](https://github.com/CollaboratingPlatypus/PetaPoco/wiki/Ways-to-instantiate-PetaPoco) 
 
+
+## Save an entity
+```c#
+var article = new Article { Title = "Our first entry", DateCreated = DateTime.UtcNow(), Content = "Some content..." };
+
+db.Save("Articles", "Id", article);
+// With more advanced mapping, you could have called db.Save(article);
+```
+
+## Query for all articles
+
+```c#
+foreach (var a in db.Query<article>("SELECT * FROM Articles"))
+{
+    Console.WriteLine($"{a.Id} - {a.Title}");
+}
+```
+
+
+## Delete the article
+
+```c#
+db.Delete("Articles", "Id", article.Id);
+// Or db.Delete("Articles", "Id", article);
+// With more advanced mapping, you could have called db.Delete(article);
+```
 
 
