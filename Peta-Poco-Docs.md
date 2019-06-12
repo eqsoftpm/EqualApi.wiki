@@ -158,7 +158,7 @@ Is an attribute which can decorate a Poco property to ensure PetaPoco does not m
 public List<OrderItem> Items { get; set; }
 ```
 
-**Example**
+## Example Pocos/Mappings
 
 ```c#
 
@@ -241,6 +241,48 @@ public List<OrderItem> Items { get; set; }
     }
 
 ```
+
+## Query Single Object
+
+### Single<T>
+_Returns true or false depending on whether the given primary key or statement matches one or more records._
+
+```c#
+
+
+
+            // using id/primary key
+            var p = db.Single<Product>(1);
+
+            // where with parameter
+            p = db.Single<Product>("WHERE Name=@0", "Bolt");
+
+            // where with named parameter 
+            p = db.Single<Product>("WHERE Name=@Name", new { Name = "Bolt" });
+
+
+            // complete select 
+            p = db.Single<Product>("select * from PRODUCTS where Name=@0", "Bolt");
+
+            // result column and multiple parametsr
+            var o = db.Single<OrderItem>("select  ORDERITEMS.*, PRODUCTS.Name from ORDERITEMS inner join PRODUCTS on ORDERITEMS.PRDID =  PRODUCTS.ID where ORDID=@OID AND ID=@RID", new { OID = 100, RID = 1 });
+
+
+
+```
+
+
+### SingleOrDefault<T>
+
+
+### First<T>
+
+
+### FirstOrDefault<T>
+
+
+
+
 
 
 
