@@ -89,9 +89,14 @@ This has a `columnName` parameter which takes the column name of the primary key
 ```c#
 
  [PrimaryKey("Id")]
+
 // or
 
 [PrimaryKey("Id", autoIncrement=false)]
+
+// or (Multiple primary keys)
+
+[PrimaryKey("Id,RowId", autoIncrement=false)]
 
 ```
 
@@ -117,8 +122,8 @@ public int Id { get; set; }
 
 // or
 
-[Column("CreatedTime")]
-public DateTime CreatedOn { get; set; }
+[Column("NOS")]
+public float Quantity { get; set; }
 
 
 ```
@@ -137,9 +142,8 @@ public int Name{ get; set; }
 
 // or
 
-[ResultColumn("CreatedUser")]
-public string CreatedBy { get; set; }
-
+[ResultColumn("Name")] // Result column
+public string ProductName { get; set; }
 
 ```
 
@@ -151,11 +155,14 @@ Is an attribute which can decorate a Poco property to ensure PetaPoco does not m
 
 ```c#
 [Ignore]
-public List<OrderLine> Items { get; set; }
+public List<OrderItem> Items { get; set; }
 ```
 
+**Example**
 
-[TableName("PRODUCTS")]
+```c#
+
+    [TableName("PRODUCTS")]
     [PrimaryKey("ID",autoIncrement=false)]
     class Product
     {
@@ -233,7 +240,7 @@ public List<OrderLine> Items { get; set; }
 
     }
 
-
+```
 
 
 
