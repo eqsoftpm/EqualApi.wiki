@@ -57,6 +57,311 @@ foreach (var a in db.Query<article>("SELECT * FROM Articles"))
 
 
 
+## Save an entity
+```c#
+var article = new Article { Title = "Our first entry", DateCreated = DateTime.UtcNow(), Content = "Some content..." };
+
+db.Save("Articles", "Id", article);
+// With more advanced mapping, you could have called db.Save(article);
+```
+
+
+## Mapping Your POCOs
+
+By default no mapping is required. It will be assumed that the table name will be the class name and the primary key will be 'Id' if its not specified.
+
+
+Basic mapping is done via attributes. The most used ones are:
+
+**TableName**
+
+This takes a `name` parameter which indicates the table for which the Poco class will be mapped to.
+
+```c#
+[TableName("OrderLines")]
+```
+
+
+**PrimaryKey**
+
+This has a `columnName` parameter which takes the column name of the primary key for the table. Multiple primary keys can be specified by separating the columns with a comma. There is also an `autoIncrement` property which is used to indicate whether the primary key column is auto incremented e.g. identity column in Sql Server. By default this is true. For Oracle there is also a `sequenceName` property which will be used when inserting data with Oracle.
+
+```c#
+
+ [PrimaryKey("Id")]
+// or
+
+[PrimaryKey("Id", autoIncrement=false)]
+
+```
+
+
+**ExplicitColumns**
+
+Is an attribute which, when applied to a Poco class, states all columns must be explicitly mapped using either the `Column` or `ResultColumn` attribute.
+
+```c#
+[ExplicitColumns]
+```
+
+
+**Column**
+
+This attribute can decorate a Poco property to mark the property as a column. It may also optionally supply the DB column name. This attribute is usually used if the column name does not match the property name.
+
+
+```c#
+
+[Column]
+public int Id { get; set; }
+
+// or
+
+[Column("CreatedTime")]
+public DateTime CreatedOn { get; set; }
+
+
+```
+
+**ResultColumn**
+
+Is an attribute which can decorate a Poco property as a result only column. A result only column is a column that is only populated in queries and is not used for updates or inserts operations.
+
+Note: By default, `ResultColumns` are not included in auto-generated SQL. To read a `ResultColumn` from the databasebuild the SELECT statement yourself and specify the columns you want.
+
+
+```c#
+
+[ResultColumn]
+public int Name{ get; set; }
+
+// or
+
+[ResultColumn("CreatedUser")]
+public string CreatedBy { get; set; }
+
+
+```
+
+
+
+**Ignore**
+
+Is an attribute which can decorate a Poco property to ensure PetaPoco does not map column and therefore ignores the column.
+
+```c#
+[Ignore]
+public List<OrderLine> Items { get; set; }
+```
+
+
+[TableName("PRODUCTS")]
+    [PrimaryKey("ID",autoIncrement=false)]
+    class Product
+    {
+
+        
+        public int Id { get; set; }
+
+        public string Name { get; set; }
+
+        public float Price { get; set; }
+
+        public float Stock { get; set; }
+               
+        
+    }
+
+
+    [ExplicitColumns]
+    [TableName("ORDERITEMS")] // table name
+    [PrimaryKey("ID, ORDID", autoIncrement = false)] // composite primary key
+    class OrderItem
+    {
+
+
+        [Column("ORDID")]
+        public int OrderId { get; set; }
+
+        [Column("ID")]
+        public int RawId { get; set; }
+
+        [Column("PRDID")]
+        public int ProductId { get; set; }
+
+        [ResultColumn("Name")] // Result column
+        public string ProductName { get; set; }
+
+        [Column("NOS")]
+        public float Quantity { get; set; }
+
+        [Column("PRICE")]
+        public float Price { get; set; }
+
+        [Column("AMOUNT")]
+        public float Amount { get; set; }
+
+    }
+
+
+        
+    [TableName("ORDERS")]
+    [PrimaryKey("ID", autoIncrement = false)]
+    class Order
+    {
+
+        [Column("ID")]
+        public int Id { get; set; }
+
+        [Column("ORDERNO")]
+        public int OrderNo { get; set; }
+
+        [Column("ORDERDATE")]
+        public DateTime OrderDate { get; set; }
+
+        [Column("CUSTOMER")]
+        public string Customer { get; set; }
+
+        [Column("ORDERDUEDATE")]
+        public DateTime DueDate { get; set; }
+
+        [Column("ORDERAMOUNT")]
+        public float Amount { get; set; }
+
+        [Ignore]  // ignore property
+        public List<OrderItem> Items { get; set; }             
+
+    }
+
+
+
+
+
+Now inserts, updates and deletes get simplified to this:
+
+```c#
+// Insert a record
+var a = new article();
+a.title = "My new article";
+a.content = "PetaPoco was here";
+a.date_created = DateTime.UtcNow;
+db.Insert(a);
+
+// Update it
+a.content = "Blah blah";
+db.Update(a);
+
+// Delete it
+db.Delete(a);
+
+//There are also other overloads for Update and Delete:
+
+// Delete an article
+db.Delete<article>("WHERE article_id=@0", 123);
+
+// Update an article
+db.Update<article>("SET title=@0 WHERE article_id=@1", "New Title", 123);
+```
+
+You can also tell it to ignore certain fields:
+
+```c#
+public class article
+{
+    [PetaPoco.Ignore]   
+    public long SomeCalculatedFieldPerhaps { get; set; }
+}
+```
+
+Or, perhaps you'd like to be a little more explicit. Rather than automatically mapping all columns you can use the `ExplicitColumns` attribute on the class and the `Column` to indicate just those columns that should be mapped.
+
+```c#
+// Represents a record in the "articles" table
+[PetaPoco.TableName("articles")]
+[PetaPoco.PrimaryKey("article_id")]
+[PetaPoco.ExplicitColumns]
+public class article
+{
+    [PetaPoco.Column] 
+    public long article_id { get; set; }  
+  
+    [PetaPoco.Column] 
+    public string title { get; set; }    
+
+    [PetaPoco.Column] 
+    public DateTime date_created { get; set; }   
+ 
+    [PetaPoco.Column] 
+    public bool draft { get; set; }    
+
+    [PetaPoco.Column] 
+    public string content { get; set; }
+}
+```
+
+
+
+
+## Example Pocos/Mappings
+
+```c#
+
+    [ExplicitColumns]
+    [TableName("Orders")]
+    [PrimaryKey("Id")]
+    public class Order
+    {
+        [Column]
+        public int Id { get; set; }
+
+        [Column]
+        public Guid PersonId { get; set; }
+
+        [Column]
+        public string PoNumber { get; set; }
+
+        [Column]
+        public DateTime CreatedOn { get; set; }
+
+        [Column("CreatedUser")]
+        public string CreatedBy { get; set; }
+
+        [Ignore]
+        public List<OrderLine> Items { get; set; }
+
+    }
+
+```
+
+```c#
+    [TableName("OrderLines")]
+    [PrimaryKey("Id")]
+    public class OrderLine
+    {
+        [Column]
+        public int Id { get; set; }
+
+        [Column]
+        public int OrderId { get; set; }
+
+        [Column(Name = "Qty")]
+        public short Quantity { get; set; }
+
+        [Column]
+        public decimal SellPrice { get; set; }
+
+        [ResultColumn]
+        public decimal Total { get; set; }
+    }
+
+```
+
+
+
+
+
+
+
 ## To query a scalar:
 
 ```c#
@@ -72,14 +377,6 @@ var a = db.SingleOrDefault<article>("SELECT * FROM articles WHERE article_id=@0"
 ```
 
 
-
-## Save an entity
-```c#
-var article = new Article { Title = "Our first entry", DateCreated = DateTime.UtcNow(), Content = "Some content..." };
-
-db.Save("Articles", "Id", article);
-// With more advanced mapping, you could have called db.Save(article);
-```
 
 ## Inserts, Updates 
 
@@ -179,229 +476,6 @@ You now have everything to display a page of data and a pager control all wrappe
 The Database class has two methods for retrieving records Query and Fetch. These are pretty much identical except Fetch returns a List<> of POCO's whereas Query uses yield return to iterate over the results without loading the whole set into memory.
 
 
-## Decorating Your POCOs
-
-In the above examples, it's a pain to have to specify the table name and primary key all over the place, so you can attach this info to your POCO:
-
-```c#
-// Represents a record in the "articles" table
-[PetaPoco.TableName("articles")]
-[PetaPoco.PrimaryKey("article_id")]
-public class article
-{
-    public long article_id { get; set; }    
-    public string title { get; set; }    
-    public DateTime date_created { get; set; }    
-    public bool draft { get; set; }    
-    public string content { get; set; }
-}
-```
-
-Now inserts, updates and deletes get simplified to this:
-
-```c#
-// Insert a record
-var a = new article();
-a.title = "My new article";
-a.content = "PetaPoco was here";
-a.date_created = DateTime.UtcNow;
-db.Insert(a);
-
-// Update it
-a.content = "Blah blah";
-db.Update(a);
-
-// Delete it
-db.Delete(a);
-
-//There are also other overloads for Update and Delete:
-
-// Delete an article
-db.Delete<article>("WHERE article_id=@0", 123);
-
-// Update an article
-db.Update<article>("SET title=@0 WHERE article_id=@1", "New Title", 123);
-```
-
-You can also tell it to ignore certain fields:
-
-```c#
-public class article
-{
-    [PetaPoco.Ignore]   
-    public long SomeCalculatedFieldPerhaps { get; set; }
-}
-```
-
-Or, perhaps you'd like to be a little more explicit. Rather than automatically mapping all columns you can use the `ExplicitColumns` attribute on the class and the `Column` to indicate just those columns that should be mapped.
-
-```c#
-// Represents a record in the "articles" table
-[PetaPoco.TableName("articles")]
-[PetaPoco.PrimaryKey("article_id")]
-[PetaPoco.ExplicitColumns]
-public class article
-{
-    [PetaPoco.Column] 
-    public long article_id { get; set; }  
-  
-    [PetaPoco.Column] 
-    public string title { get; set; }    
-
-    [PetaPoco.Column] 
-    public DateTime date_created { get; set; }   
- 
-    [PetaPoco.Column] 
-    public bool draft { get; set; }    
-
-    [PetaPoco.Column] 
-    public string content { get; set; }
-}
-```
-
-
-
-
-
-## Mapping attributes
-
-**TableName**
-
-Is an attribute, which when applied to a Poco class, specifies the DB table name which it maps to.
-
-```c#
-[TableName("OrderLines")]
-```
-
-
-**PrimaryKey**
-
-Is an attribute, which when applied to a Poco class, specifies the primary key column. Additionally, specifies whether the column is auto incrementing and the optional sequence name for Oracle sequence columns.
-
-```c#
-
- [PrimaryKey("Id")]
-// or
-
-[PrimaryKey("Id", AutoIncrement = false)]
-
-```
-
-
-**ExplicitColumns**
-
-Is an attribute which, when applied to a Poco class, states all columns must be explicitly mapped using either the Column or ResultColumn attribute.
-
-```c#
-[ExplicitColumns]
-```
-
-
-**Column**
-
-Is an attribute which can decorate a Poco property to mark the property as a column. It may also optionally supply the DB column name.
-
-Note: when no column name is supplied and the Convention mapper is being used, the property name is passed through the InflectColumnName hook.
-
-```c#
-
-[Column]
-public int Id { get; set; }
-
-// or
-
-[Column("CreatedTime")]
-public DateTime CreatedOn { get; set; }
-
-
-```
-
-**ResultColumn**
-
-Is an attribute which can decorate a Poco property as a result only column. A result only column is a column that is only populated in queries and is not used for updates or inserts operations.
-
-Note: By default, ResultColumns are not included in auto-generated SQL. To read a ResultColumn from the database, you must either specify IncludeInAutoSelect.Yes when applying the attribute, or build the SELECT statement yourself and specify the columns you want.
-
-
-```c#
-
-[ResultColumn]
-public int Name{ get; set; }
-
-// or
-
-[ResultColumn("CreatedUser")]
-public string CreatedBy { get; set; }
-
-
-```
-
-
-
-**Ignore**
-
-Is an attribute which can decorate a Poco property to ensure PetaPoco does not map column and therefore ignores the column.
-
-```c#
-[Ignore]
-public List<OrderLine> Items { get; set; }
-```
-
-
-## Example Pocos/Mappings
-
-```c#
-
-    [ExplicitColumns]
-    [TableName("Orders")]
-    [PrimaryKey("Id")]
-    public class Order
-    {
-        [Column]
-        public int Id { get; set; }
-
-        [Column]
-        public Guid PersonId { get; set; }
-
-        [Column]
-        public string PoNumber { get; set; }
-
-        [Column]
-        public DateTime CreatedOn { get; set; }
-
-        [Column("CreatedUser")]
-        public string CreatedBy { get; set; }
-
-        [Ignore]
-        public List<OrderLine> Items { get; set; }
-
-    }
-
-```
-
-```c#
-    [TableName("OrderLines")]
-    [PrimaryKey("Id")]
-    public class OrderLine
-    {
-        [Column]
-        public int Id { get; set; }
-
-        [Column]
-        public int OrderId { get; set; }
-
-        [Column(Name = "Qty")]
-        public short Quantity { get; set; }
-
-        [Column]
-        public decimal SellPrice { get; set; }
-
-        [ResultColumn]
-        public decimal Total { get; set; }
-    }
-
-```
-
 
 ## Automatic Select clauses
 
@@ -446,7 +520,7 @@ db.Save(a);
 ```
 
 
-## Querying LINQ Style
+## Querying Explained 
 
 PetaPoco supports a few LINQ inspired query methods. These methods are for commonly used LINQ counterparts that are easily adapted to a traditional database.
 
