@@ -274,7 +274,7 @@ var o = db.Single<OrderItem>("select  ORDERITEMS.*, PRODUCTS.Name from ORDERITEM
 
 ### SingleOrDefault\<T>
 
-Returns `default(T)`, most likely `null`, if none or more than one record is returned.
+_Returns `default(T)`, most likely `null`, if none or more than one record is returned._
 
 ```c#
 // using id/primary key
@@ -332,6 +332,15 @@ var o = db.FirstOrDefault<OrderItem>("select  ORDERITEMS.*, PRODUCTS.Name from O
 
 
 ```
+
+###Exists\<T>
+Returns `true` or `false` depending on whether the given primary key or statement matches one or more records.
+
+```c#
+bool a = db.Exists<Product>(1);
+
+```
+
 
 
 ## Query List
@@ -401,220 +410,7 @@ var a = db.SingleOrDefault<article>("WHERE article_id=@0", 123);
 PetaPoco doesn't actually generate SELECT *... rather it picks the column names of the POCO and just queries for those columns.
 
 
-
-
-
-
-
-
-
-
-
-Now inserts, updates and deletes get simplified to this:
-
-```c#
-// Insert a record
-var a = new article();
-a.title = "My new article";
-a.content = "PetaPoco was here";
-a.date_created = DateTime.UtcNow;
-db.Insert(a);
-
-// Update it
-a.content = "Blah blah";
-db.Update(a);
-
-// Delete it
-db.Delete(a);
-
-//There are also other overloads for Update and Delete:
-
-// Delete an article
-db.Delete<article>("WHERE article_id=@0", 123);
-
-// Update an article
-db.Update<article>("SET title=@0 WHERE article_id=@1", "New Title", 123);
-```
-
-You can also tell it to ignore certain fields:
-
-```c#
-public class article
-{
-    [PetaPoco.Ignore]   
-    public long SomeCalculatedFieldPerhaps { get; set; }
-}
-```
-
-Or, perhaps you'd like to be a little more explicit. Rather than automatically mapping all columns you can use the `ExplicitColumns` attribute on the class and the `Column` to indicate just those columns that should be mapped.
-
-```c#
-// Represents a record in the "articles" table
-[PetaPoco.TableName("articles")]
-[PetaPoco.PrimaryKey("article_id")]
-[PetaPoco.ExplicitColumns]
-public class article
-{
-    [PetaPoco.Column] 
-    public long article_id { get; set; }  
-  
-    [PetaPoco.Column] 
-    public string title { get; set; }    
-
-    [PetaPoco.Column] 
-    public DateTime date_created { get; set; }   
- 
-    [PetaPoco.Column] 
-    public bool draft { get; set; }    
-
-    [PetaPoco.Column] 
-    public string content { get; set; }
-}
-```
-
-
-
-
-## Example Pocos/Mappings
-
-```c#
-
-    [ExplicitColumns]
-    [TableName("Orders")]
-    [PrimaryKey("Id")]
-    public class Order
-    {
-        [Column]
-        public int Id { get; set; }
-
-        [Column]
-        public Guid PersonId { get; set; }
-
-        [Column]
-        public string PoNumber { get; set; }
-
-        [Column]
-        public DateTime CreatedOn { get; set; }
-
-        [Column("CreatedUser")]
-        public string CreatedBy { get; set; }
-
-        [Ignore]
-        public List<OrderLine> Items { get; set; }
-
-    }
-
-```
-
-```c#
-    [TableName("OrderLines")]
-    [PrimaryKey("Id")]
-    public class OrderLine
-    {
-        [Column]
-        public int Id { get; set; }
-
-        [Column]
-        public int OrderId { get; set; }
-
-        [Column(Name = "Qty")]
-        public short Quantity { get; set; }
-
-        [Column]
-        public decimal SellPrice { get; set; }
-
-        [ResultColumn]
-        public decimal Total { get; set; }
-    }
-
-```
-
-
-
-
-
-
-
-## To query a scalar:
-
-```c#
-long count = db.ExecuteScalar<long>("SELECT Count(*) FROM articles");
-```
-
-
-
-## Or, to get a single record:
-
-```c#
-var a = db.SingleOrDefault<article>("SELECT * FROM articles WHERE article_id=@0", 123))
-```
-
-
-
-## Inserts, Updates 
-
-PetaPoco has helpers for insert, update and delete operations.
-
-To insert a record, you need to specify the table and its primary key:
-
-```c#
-// Create the article
-var a=new article();
-a.title="My new article";
-a.content="PetaPoco was here";
-a.date_created=DateTime.UtcNow;
-
-// Insert it
-db.Insert("articles", "article_id", a);
-
-// by now a.article_id will have the id of the new article
-
-```
-
-Updates are similar:
-
-```c#
-// Get a record
-var a = db.SingleOrDefault<article>("SELECT * FROM articles WHERE article_id=@0", 123);
-
-// Change it
-a.content = "PetaPoco was here again";
-
-// Save it
-db.Update("articles", "article_id", a);
-```
-
-Or you can pass an anonymous type to update a subset of fields. In this case only the article's title field will be updated.
-
-```c#
-db.Update("articles", "article_id", new { title="New title" }, 123);
-```
-
-
-## Delete the article
-
-```c#
-db.Delete("Articles", "Id", article.Id);
-
-// Or 
-db.Delete("Articles", "Id", article);
-
-// With more advanced mapping, you could have called 
-db.Delete(article);
-```
-
-
-## Non-query Commands
-
-To execute non-query commands, use the Execute method
-
-```c#
-db.Execute("DELETE FROM articles WHERE draft<>0");
-```
-
-
-
-## Paged Fetches
+### Paged Fetches
 
 PetaPoco can automatically perform paged requests.
 
@@ -645,6 +441,70 @@ You now have everything to display a page of data and a pager control all wrappe
 
 
 
+
+## Inserts, Updates and Deletes 
+
+PetaPoco has helpers for insert, update and delete operations.
+
+### Insert 
+
+
+```c#
+
+var prd = new Product (){Id=1,Name="Box Pen", Price=10.00F, Stock=25.00F};
+
+db.Insert("PRODUCTS","ID",prd);
+
+// or simply
+
+db.Insert(prd);
+
+```
+
+### Update
+
+```c#
+
+var prd = new Product() { Id = 1, Name = "Box Pen 25X", Price = 10.00F, Stock = 25.00F };
+
+// specify table, pk and poco 
+db.Update("PRODUCTS", "ID", prd);                       
+
+// just pass the poco
+db.Update(prd);
+
+// specify table, pk and update values via object
+db.Update("PRODUCTS", "ID", new { Name = "Box Pen 25X" }, 1);
+
+            
+//another overload method            
+db.Update<Product>("SET Name=@0 WHERE Id=@1", "Box Pen 25x", 1);
+
+```
+
+
+
+### Delete
+
+
+```c#
+
+var prd = new Product() { Id = 1, Name = "Box Pen 25X", Price = 10.00F, Stock = 25.00F };
+
+// pass the poco
+db.Delete(prd);
+
+// using id only
+db.Delete<Product>(1);
+
+
+// where condition
+db.Delete<Product>("WHERE Name=@0", "Box");
+
+
+```
+
+
 ## IsNew and Save Methods
 
 Sometimes you have a POCO and you want to know if it's already in the database. Since we have the primary key all we need to do is check if that property has been set to something other than the default value.
@@ -667,36 +527,27 @@ db.Save(a);
 ```
 
 
-## Querying Explained 
 
-PetaPoco supports a few LINQ inspired query methods. These methods are for commonly used LINQ counterparts that are easily adapted to a traditional database.
 
-**Single<T>**
-
-_Throws an exception if none or more than one record is returned._
+## To query a scalar:
 
 ```c#
-var person = db.Single<Person>(12); // The person or an exception
-result = db.Single<Person>((object)"JohnSmith"); // Need to cast a string key to object to get the right overload
-
-person = db.Single<Person>("WHERE Id = @0", 12); // Same as above; the person or an exception
-
-person = db.Single<Person>("WHERE FirstName LIKE '%@0%'", "PetaPoco"); // The person or an exception if none or more than one record is returned
+long count = db.ExecuteScalar<long>("SELECT Count(*) FROM articles");
 ```
 
 
-**SingleOrDefault<T>**
 
-_Returns default(T), most likely null, if none or more than one record is returned._
+
+## Non-query Commands
+
+To execute non-query commands, use the Execute method
 
 ```c#
-var person = db.SingleOrDefault<Person>(12); // The person or NULL
-result = db.SingleOrDefault<Person>((object)"JohnSmith"); // Need to cast a string key to object to get the right overload
-
-person = db.SingleOrDefault<Person>("WHERE Id = @0", 12); // Same as above; the person or NUll
-
-person = db.SingleOrDefault<Person>("WHERE FirstName LIKE '%@0%'", "PetaPoco"); // The person or NULL if none or more than one record is returned
+db.Execute("DELETE FROM articles WHERE draft<>0");
 ```
+
+
+
 
 
 
