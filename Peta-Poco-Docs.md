@@ -244,7 +244,7 @@ public List<OrderItem> Items { get; set; }
 
 ## Query Single Object
 
-### Single<<T>>
+### Single\<T>
 _Throws an exception if none or more than one record is returned._
 
 ```c#
