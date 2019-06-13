@@ -272,9 +272,9 @@ var o = db.Single<OrderItem>("select  ORDERITEMS.*, PRODUCTS.Name from ORDERITEM
 ```
 
 
-### SingleOrDefault/<T>
+### SingleOrDefault\<T>
 
-Returns 'default(T)', most likely 'null', if none or more than one record is returned.
+Returns `default(T)`, most likely `null`, if none or more than one record is returned.
 
 ```c#
 // using id/primary key
@@ -291,10 +291,10 @@ var o = db.SingleOrDefault<OrderItem>("select  ORDERITEMS.*, PRODUCTS.Name from 
 
 ```
 
-### First/<T>
+### First\<T>
 
-* Throws an exception if none is returned.
-* Returns the first record.
+_* Throws an exception if none is returned._
+_* Returns the first record._
 
 ```c#
 
@@ -312,10 +312,10 @@ var o = db.First<OrderItem>("select  ORDERITEMS.*, PRODUCTS.Name from ORDERITEMS
 ```
 
 
-### FirstOrDefault/<T>
+### FirstOrDefault\<T>
 
-* Returns 'default(T)', most likely 'null', if no record is returned.
-* Returns the first record
+_* Returns `default(T)`, most likely `null`, if no record is returned._
+_* Returns the first record_
 
 ```c#
 
@@ -332,6 +332,80 @@ var o = db.FirstOrDefault<OrderItem>("select  ORDERITEMS.*, PRODUCTS.Name from O
 
 
 ```
+
+
+## Query List
+
+There are two methods for retrieving records `Query` and `Fetch`
+
+```c#
+
+// select all 
+List<Product> pList = db.Fetch<Product>("");
+
+// select all using Query<T>
+IEnumerable<Product> pList2 = db.Query<Product>("");
+
+            
+// where condition
+pList = db.Fetch<Product>("where name like @0","Box%");
+
+// where condition using Query<T>
+pList2 = db.Query<Product>("where name like @0", "Box%");
+
+
+// where condition with named parameters
+pList = db.Fetch<Product>("where name like @Name", new { Name = "Box%"});
+
+// where condition with named parameters using Query<T>
+pList2 = db.Query<Product>("where name like @Name", new { Name = "Box%" });
+
+
+
+// result column 
+List<OrderItem> ol = db.Fetch<OrderItem>("select  ORDERITEMS.*, PRODUCTS.Name from ORDERITEMS inner join PRODUCTS on ORDERITEMS.PRDID =  PRODUCTS.ID where ORDID=@OID order by ID", new { OID = 100});
+
+// result column  using Query<T>
+IEnumerable<OrderItem> ol2 = db.Query<OrderItem>("select  ORDERITEMS.*, PRODUCTS.Name from ORDERITEMS inner join PRODUCTS on ORDERITEMS.PRDID =  PRODUCTS.ID where ORDID=@OID order by ID", new { OID = 100 });
+
+
+
+```
+
+
+### Query vs Fetch
+
+The Database class has two methods for retrieving records `Query` and `Fetch`. These are pretty much identical except `Fetch` returns a `List<>` of POCO's whereas `Query` uses yield return to iterate over the results without loading the whole set into memory.
+
+
+
+
+### Automatic Select clauses
+
+When using PetaPoco, most queries start with SELECT * FROM table. Given that we can now grab the table name from the POCO object using the TableName attribute, there's no reason we can't automatically generate this part of the select statement.
+
+If you run a query that doesn't start with SELECT, PetaPoco will automatically put it in. So this:
+
+```c#
+// Get a record
+var a = db.SingleOrDefault<article>("SELECT * FROM articles WHERE article_id=@0", 123);
+```
+
+can be shortened to this:
+
+```c#
+// Get a record
+var a = db.SingleOrDefault<article>("WHERE article_id=@0", 123);
+```
+
+PetaPoco doesn't actually generate SELECT *... rather it picks the column names of the POCO and just queries for those columns.
+
+
+
+
+
+
+
 
 
 
@@ -569,32 +643,6 @@ Behind the scenes, PetaPoco does the following:
 
 You now have everything to display a page of data and a pager control all wrapped up in one handy little object!
 
-
-## Query vs Fetch
-
-The Database class has two methods for retrieving records Query and Fetch. These are pretty much identical except Fetch returns a List<> of POCO's whereas Query uses yield return to iterate over the results without loading the whole set into memory.
-
-
-
-## Automatic Select clauses
-
-When using PetaPoco, most queries start with SELECT * FROM table. Given that we can now grab the table name from the POCO object using the TableName attribute, there's no reason we can't automatically generate this part of the select statement.
-
-If you run a query that doesn't start with SELECT, PetaPoco will automatically put it in. So this:
-
-```c#
-// Get a record
-var a = db.SingleOrDefault<article>("SELECT * FROM articles WHERE article_id=@0", 123);
-```
-
-can be shortened to this:
-
-```c#
-// Get a record
-var a = db.SingleOrDefault<article>("WHERE article_id=@0", 123);
-```
-
-PetaPoco doesn't actually generate SELECT *... rather it picks the column names of the POCO and just queries for those columns.
 
 
 ## IsNew and Save Methods
