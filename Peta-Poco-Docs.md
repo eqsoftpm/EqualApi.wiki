@@ -244,36 +244,47 @@ public List<OrderItem> Items { get; set; }
 
 ## Query Single Object
 
-### Single<T>
-_Returns true or false depending on whether the given primary key or statement matches one or more records._
+### Single<<T>>
+_Throws an exception if none or more than one record is returned._
 
 ```c#
 
+// using id/primary key
+var p = db.Single<Product>(1);
+
+// where with parameter
+p = db.Single<Product>("WHERE Name=@0", "Bolt");
+
+// where with named parameter 
+p = db.Single<Product>("WHERE Name=@Name", new { Name = "Bolt" });
 
 
-            // using id/primary key
-            var p = db.Single<Product>(1);
+// complete select 
+p = db.Single<Product>("select * from PRODUCTS where Name=@0", "Bolt");
 
-            // where with parameter
-            p = db.Single<Product>("WHERE Name=@0", "Bolt");
+// result column and multiple parametsr
+var o = db.Single<OrderItem>("select  ORDERITEMS.*, PRODUCTS.Name from ORDERITEMS inner join PRODUCTS on ORDERITEMS.PRDID =  PRODUCTS.ID where ORDID=@OID AND ID=@RID", new { OID = 100, RID = 1 });
 
-            // where with named parameter 
-            p = db.Single<Product>("WHERE Name=@Name", new { Name = "Bolt" });
-
-
-            // complete select 
-            p = db.Single<Product>("select * from PRODUCTS where Name=@0", "Bolt");
-
-            // result column and multiple parametsr
-            var o = db.Single<OrderItem>("select  ORDERITEMS.*, PRODUCTS.Name from ORDERITEMS inner join PRODUCTS on ORDERITEMS.PRDID =  PRODUCTS.ID where ORDID=@OID AND ID=@RID", new { OID = 100, RID = 1 });
-
-
-
+            
 ```
 
 
-### SingleOrDefault<T>
+### SingleOrDefault<<T>>
 
+```c#
+// using id/primary key
+var p = db.SingleOrDefault<Product>(1);
+
+// where with parameter
+p = db.SingleOrDefault<Product>("WHERE Name=@0", "Bolt");
+
+// where with named parameter 
+p = db.SingleOrDefault<Product>("WHERE Name=@Name", new { Name = "Bolt" });
+
+// result column and multiple parametsr
+var o = db.SingleOrDefault<OrderItem>("select  ORDERITEMS.*, PRODUCTS.Name from ORDERITEMS inner join PRODUCTS on ORDERITEMS.PRDID =  PRODUCTS.ID where ORDID=@OID AND ID=@RID", new { OID = 100, RID = 1 });
+
+```
 
 ### First<T>
 
