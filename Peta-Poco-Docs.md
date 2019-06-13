@@ -244,6 +244,9 @@ public List<OrderItem> Items { get; set; }
 
 ## Query Single Object
 
+Selecting an object from the database can be done in a few different ways.
+
+
 ### Single\<T>
 _Throws an exception if none or more than one record is returned._
 
@@ -269,7 +272,9 @@ var o = db.Single<OrderItem>("select  ORDERITEMS.*, PRODUCTS.Name from ORDERITEM
 ```
 
 
-### SingleOrDefault<<T>>
+### SingleOrDefault/<T>
+
+Returns 'default(T)', most likely 'null', if none or more than one record is returned.
 
 ```c#
 // using id/primary key
@@ -286,13 +291,47 @@ var o = db.SingleOrDefault<OrderItem>("select  ORDERITEMS.*, PRODUCTS.Name from 
 
 ```
 
-### First<T>
+### First/<T>
+
+* Throws an exception if none is returned.
+* Returns the first record.
+
+```c#
+
+// fetch usind id/pk is not available 
+
+// where with parameter
+var p = db.First<Product>("WHERE Name=@0", "Bolt");
+
+// where with named parameter 
+p = db.First<Product>("WHERE Name=@Name", new { Name = "Bolt" });
+
+// result column and multiple parametsr
+var o = db.First<OrderItem>("select  ORDERITEMS.*, PRODUCTS.Name from ORDERITEMS inner join PRODUCTS on ORDERITEMS.PRDID =  PRODUCTS.ID where ORDID=@OID AND ID=@RID", new { OID = 100, RID = 1 });
+
+```
 
 
-### FirstOrDefault<T>
+### FirstOrDefault/<T>
+
+* Returns 'default(T)', most likely 'null', if no record is returned.
+* Returns the first record
+
+```c#
+
+// fetch usind id/pk is not available 
+
+// where with parameter
+var p = db.FirstOrDefault<Product>("WHERE Name=@0", "Bolt");
+
+// where with named parameter 
+p = db.FirstOrDefault<Product>("WHERE Name=@Name", new { Name = "Bolt" });
+
+// result column and multiple parametsr
+var o = db.FirstOrDefault<OrderItem>("select  ORDERITEMS.*, PRODUCTS.Name from ORDERITEMS inner join PRODUCTS on ORDERITEMS.PRDID =  PRODUCTS.ID where ORDID=@OID AND ID=@RID", new { OID = 100, RID = 1 });
 
 
-
+```
 
 
 
