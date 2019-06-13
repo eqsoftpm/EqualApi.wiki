@@ -505,7 +505,7 @@ db.Delete<Product>("WHERE Name=@0", "Box");
 ```
 
 
-## IsNew and Save Methods
+### IsNew and Save Methods
 
 Sometimes you have a POCO and you want to know if it's already in the database. Since we have the primary key all we need to do is check if that property has been set to something other than the default value.
 
