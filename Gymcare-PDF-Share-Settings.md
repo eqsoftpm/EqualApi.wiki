@@ -29,8 +29,29 @@
 
 
 
+# Step 2 : Configure the PDF Share Settings in Gymcare
 
 
+1. Open Settings in Gymcare and navigate to Print Settings 
+
+1. Tick `Share Document as PDF`
+
+1. Select the `Bullzip PDF Printer` as  `PDF Printer` 
+
+1. Set  the `PDF Folder` as  `C:\` 
+  
+   ![image](https://user-images.githubusercontent.com/42653893/201614138-4e668685-c4f8-400a-a373-6d59a86bbcc5.png)
+
+   Please note,  the `PDF Folder` value must be the same folder we used in `File Name` value we set the Bull Zip PDF Printer Options, 
+
+
+# Step 3 : Share/Export PDF from Gymcare
+
+1. Open Membership Registration/Membership Renewal/Membership receipt and add a new document (or recall an old one)
+
+1. Click on Save (Print in case we are opened an old document), then choose the Preview option from Membership Registration/Membership Renewal/Membership receipt
+
+1. Click on the **WhatsApp** or **Export as PDF** button from the preview window to share document as pdf
 
 
 
