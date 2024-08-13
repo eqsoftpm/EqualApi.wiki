@@ -11,8 +11,7 @@ public class Article
 }
 ```
 
-```
-VB.NET
+```VB.NET
 Public Class Article
     Public Property Id As Long
     Public Property Title As String
