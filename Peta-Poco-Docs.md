@@ -11,6 +11,15 @@ public class Article
 }
 ```
 
+`Public Class Article
+    Public Property Id As Long
+    Public Property Title As String
+    Public Property DateCreated As DateTime
+    Public Property Draft As Boolean
+    Public Property Content As String
+End Class`
+
+
 
 ## Create an instance of PetaPoco
 
