@@ -28,6 +28,12 @@ End Class
 ```c#
 var db = new PetaPoco.Database("connectionStringName");
 ```
+
+```VB.NET
+Dim db = New PetaPoco.Database("connectionStringName")
+```
+
+
 _Connection string defined in config file with the name 'connectionStringName' will be used_
 
 
