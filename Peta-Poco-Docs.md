@@ -11,26 +11,12 @@ public class Article
 }
 ```
 
-```VB.NET
-Public Class Article
-    Public Property Id As Long
-    Public Property Title As String
-    Public Property DateCreated As DateTime
-    Public Property Draft As Boolean
-    Public Property Content As String
-End Class
-```
-
 
 
 ## Create an instance of PetaPoco
 
 ```c#
 var db = new PetaPoco.Database("connectionStringName");
-```
-
-```VB.NET
-Dim db = New PetaPoco.Database("connectionStringName")
 ```
 
 
@@ -42,6 +28,8 @@ or
 ```c#
 var db = new PetaPoco.Database();
 ```
+
+
 _First connection string defined in config file will be used_
 
 or
